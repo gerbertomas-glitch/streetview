@@ -208,21 +208,31 @@
         <main class="flex-1 overflow-y-auto p-4 sm:p-8 relative bg-gray-100">
             <div class="max-w-6xl mx-auto space-y-8">
 
-                <!-- Horní panel a filtry -->
+                <!-- Horní panel a NAŠEPTÁVAČ -->
                 <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-2">
                     <div>
                         <h2 class="text-2xl font-bold text-gray-900 tracking-tight">Přehled prohlídky</h2>
                         <p class="text-sm text-gray-500 mt-1">Spravujte své materiály a sledujte návštěvnost virtuální prohlídky.</p>
                     </div>
                     
-                    <!-- Pobočky filtr -->
-                    <div class="relative w-full md:w-64">
-                        <select class="input-minimal appearance-none pr-8">
-                            <option value="Praha 13">Business Power s.r.o. - Praha 13</option>
-                            <option value="Liberec">Business Power s.r.o. - Liberec</option>
-                            <option value="Brno">Business Power s.r.o. - Brno</option>
-                        </select>
-                        <i class="fa-solid fa-chevron-down text-gray-400 absolute right-3 top-1/2 transform -translate-y-1/2 text-xs pointer-events-none"></i>
+                    <!-- Pobočky filtr s našeptávačem -->
+                    <div class="relative w-full md:w-80" id="sv-branch-wrapper">
+                        <div class="relative flex items-center bg-white border border-gray-300 rounded-lg px-3 py-2.5 focus-within:border-brand-500 focus-within:ring-1 focus-within:ring-brand-500 transition-all shadow-sm cursor-text" onclick="toggleSvBranchDropdown()">
+                            <i class="fa-solid fa-store text-brand-500 mr-2.5"></i>
+                            <input type="text" id="sv-branch-search" onkeyup="filterSvBranches()" onclick="event.stopPropagation(); toggleSvBranchDropdown(true);" class="text-sm font-medium text-gray-900 bg-transparent border-none focus:outline-none w-full placeholder-gray-500" placeholder="Vyhledat pobočku..." autocomplete="off" value="Business Power s.r.o. - Praha 13">
+                            <i class="fa-solid fa-chevron-down text-gray-400 ml-2 text-xs pointer-events-none"></i>
+                        </div>
+
+                        <!-- Našeptávač Dropdown -->
+                        <div id="sv-branch-dropdown" class="absolute right-0 top-full mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-xl z-50 hidden max-h-60 overflow-y-auto custom-scrollbar">
+                            <div class="p-1">
+                                <button onclick="selectSvBranch('Business Power s.r.o. - Praha 13')" class="w-full text-left px-3 py-2.5 text-sm text-gray-700 hover:bg-brand-50 hover:text-brand-700 rounded-md transition sv-filter-option font-medium">Business Power s.r.o. - Praha 13</button>
+                                <button onclick="selectSvBranch('Business Power s.r.o. - Liberec')" class="w-full text-left px-3 py-2.5 text-sm text-gray-700 hover:bg-gray-50 rounded-md transition sv-filter-option font-medium">Business Power s.r.o. - Liberec</button>
+                                <button onclick="selectSvBranch('Business Power s.r.o. - Brno')" class="w-full text-left px-3 py-2.5 text-sm text-gray-700 hover:bg-gray-50 rounded-md transition sv-filter-option font-medium">Business Power s.r.o. - Brno</button>
+                                <button onclick="selectSvBranch('Business Power s.r.o. - Ostrava')" class="w-full text-left px-3 py-2.5 text-sm text-gray-700 hover:bg-gray-50 rounded-md transition sv-filter-option font-medium">Business Power s.r.o. - Ostrava</button>
+                                <button onclick="selectSvBranch('Business Power s.r.o. - Plzeň')" class="w-full text-left px-3 py-2.5 text-sm text-gray-700 hover:bg-gray-50 rounded-md transition sv-filter-option font-medium">Business Power s.r.o. - Plzeň</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -230,50 +240,52 @@
                 <!-- SEKCE 1: MATERIÁLY A SPRÁVA                -->
                 <!-- ========================================== -->
                 <div class="space-y-4">
-                    <h3 class="text-sm font-semibold text-gray-900 uppercase tracking-wide border-b border-gray-200 pb-2">Materiály a správa prohlídky</h3>
-                    
+                    <h3 class="text-sm font-semibold text-gray-900 uppercase tracking-wide border-b border-gray-200 pb-2">Materiály a správa</h3>
+
                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                        <!-- Náhled prohlídky (iframe) -->
-                        <div class="lg:col-span-2 card-minimal overflow-hidden flex flex-col h-full">
-                            <div class="h-64 sm:h-80 bg-gray-200 relative shrink-0">
-                                <!-- Reálný Iframe -->
-                                <iframe src="https://www.google.com/maps/embed?pb=!4v1781617106438!6m8!1m7!1sCAoSHENJQUJJaEFrT0lfVk9qVFBMNmVlSThYal90SEg.!2m2!1d48.20477036394027!2d17.03334935175207!3f62.04975128306429!4f-3.014376936245924!5f0.4000000000000002" class="w-full h-full border-0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-                            </div>
-                            <div class="p-4 flex flex-col sm:flex-row gap-3 bg-gray-50 border-t border-gray-100 mt-auto">
-                                <button onclick="showToast('Generuji odkaz a iframe...')" class="flex-1 bg-white border border-gray-300 text-gray-700 py-2 rounded-lg text-sm font-medium hover:bg-gray-100 transition shadow-sm flex justify-center items-center gap-2">
-                                    <i class="fa-solid fa-share-nodes text-gray-400"></i> Sdílet / Vložit na web
-                                </button>
-                                <a href="https://maps.google.com" target="_blank" class="flex-1 bg-brand-500 text-white py-2 rounded-lg text-sm font-medium hover:bg-brand-600 transition shadow-sm flex justify-center items-center gap-2">
-                                    <i class="fa-brands fa-google"></i> Otevřít v Mapách
-                                </a>
+                        <!-- IFRAME A SDÍLENÍ -->
+                        <div class="lg:col-span-2 space-y-6">
+                            <div class="card-minimal overflow-hidden flex flex-col h-full">
+                                <div class="h-64 sm:h-80 bg-gray-200 relative w-full flex-1">
+                                    <iframe src="https://www.google.com/maps/embed?pb=!4v1781617106438!6m8!1m7!1sCAoSHENJQUJJaEFrT0lfVk9qVFBMNmVlSThYal90SEg.!2m2!1d48.20477036394027!2d17.03334935175207!3f62.04975128306429!4f-3.014376936245924!5f0.4000000000000002" class="absolute inset-0 w-full h-full object-cover" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                                </div>
+                                <div class="p-5 flex flex-col sm:flex-row gap-3 bg-gray-50 border-t border-gray-100 shrink-0">
+                                    <button onclick="showToast('Odkaz na sdílení zkopírován!')" class="flex-1 bg-white border border-gray-300 text-gray-700 py-2 rounded-lg text-sm font-medium hover:bg-gray-50 transition shadow-sm flex justify-center items-center gap-2">
+                                        <i class="fa-solid fa-share-nodes"></i> Sdílet / Vložit na web
+                                    </button>
+                                    <a href="https://maps.google.com" target="_blank" class="flex-1 bg-brand-500 text-white py-2 rounded-lg text-sm font-medium hover:bg-brand-600 transition shadow-sm flex justify-center items-center gap-2">
+                                        <i class="fa-brands fa-google"></i> Otevřít v Mapách
+                                    </a>
+                                </div>
                             </div>
                         </div>
 
-                        <!-- Akce: GDisk a Přefocení -->
-                        <div class="space-y-6 flex flex-col h-full">
-                            <!-- Stažení z disku -->
-                            <div class="card-minimal p-6 flex flex-col bg-blue-50/30 border-blue-100 flex-1">
+                        <!-- PRAVÝ SLOUPEC: DISK A PŘEFOCENÍ -->
+                        <div class="lg:col-span-1 flex flex-col gap-6">
+                            
+                            <!-- Google Disk -->
+                            <div class="card-minimal p-6 flex flex-col justify-center h-full">
                                 <div class="flex items-center gap-3 mb-3">
-                                    <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+                                    <div class="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
                                         <i class="fa-brands fa-google-drive"></i>
                                     </div>
-                                    <h3 class="font-bold text-gray-900 text-base">Materiály z focení</h3>
+                                    <h3 class="font-bold text-gray-900 text-base">Podklady na Disku</h3>
                                 </div>
-                                <p class="text-sm text-gray-600 mb-5 flex-1">Stáhněte si vyexportované statické fotografie z virtuální prohlídky pro vlastní propagaci.</p>
-                                <a href="#" target="_blank" onclick="showToast('Otevírám Google Disk...')" class="w-full bg-white border border-blue-300 text-blue-700 py-2 rounded-lg text-sm font-bold hover:bg-blue-50 transition shadow-sm flex items-center justify-center gap-2">
-                                    Otevřít složku na Disku
-                                </a>
+                                <p class="text-sm text-gray-600 mb-5">Stáhněte si originální profi fotografie z focení pro své další marketingové využití.</p>
+                                <button onclick="showToast('Otevírám Google Disk...')" class="w-full bg-white border border-gray-300 text-gray-700 py-2 rounded-lg text-sm font-bold hover:bg-gray-50 transition shadow-sm flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-download"></i> Stáhnout fotografie
+                                </button>
                             </div>
 
-                            <!-- Objednání přefocení -->
-                            <div class="card-minimal p-6 flex flex-col border-dashed border-2 border-brand-200 bg-brand-50/30 flex-1">
+                            <!-- Poptávka focení -->
+                            <div class="card-minimal p-6 border-dashed border-2 border-brand-200 bg-brand-50/30 flex flex-col justify-center h-full">
                                 <div class="flex items-center gap-3 mb-3">
                                     <div class="w-10 h-10 rounded-full bg-brand-100 text-brand-600 flex items-center justify-center shrink-0">
                                         <i class="fa-solid fa-camera"></i>
                                     </div>
                                     <h3 class="font-bold text-gray-900 text-base">Aktualizace prostor?</h3>
                                 </div>
-                                <p class="text-sm text-gray-600 mb-5 flex-1">Proběhla u vás rekonstrukce nebo úprava interiéru? Nechte si prostory přefotit.</p>
+                                <p class="text-sm text-gray-600 mb-5">Proběhla u vás rekonstrukce nebo úprava interiéru? Nechte si prostory přefotit.</p>
                                 <button onclick="openOrderModal()" class="w-full bg-white border border-brand-300 text-brand-600 py-2 rounded-lg text-sm font-bold hover:bg-brand-50 transition shadow-sm">
                                     Poptat nové focení
                                 </button>
@@ -283,7 +295,7 @@
                 </div>
 
                 <!-- ========================================== -->
-                <!-- SEKCE 2: STATISTIKY                        -->
+                <!-- SEKCE 2: STATISTIKY VÝKONU                 -->
                 <!-- ========================================== -->
                 <div class="space-y-4 pt-4">
                     <h3 class="text-sm font-semibold text-gray-900 uppercase tracking-wide border-b border-gray-200 pb-2">Statistiky výkonu</h3>
@@ -502,6 +514,52 @@
             showToast('Poptávka úspěšně odeslána. Brzy se Vám ozveme.');
             closeOrderModal();
         }
+
+        // --- Logika Našeptávače Poboček ---
+        function toggleSvBranchDropdown(forceOpen = false) {
+            const dropdown = document.getElementById('sv-branch-dropdown');
+            if (forceOpen) {
+                dropdown.classList.remove('hidden');
+            } else {
+                dropdown.classList.toggle('hidden');
+            }
+        }
+
+        function filterSvBranches() {
+            toggleSvBranchDropdown(true);
+            const input = document.getElementById('sv-branch-search');
+            const filter = input.value.toLowerCase();
+            const options = document.querySelectorAll('.sv-filter-option');
+            
+            options.forEach(opt => {
+                const text = opt.innerText.toLowerCase();
+                if (text.includes(filter)) {
+                    opt.style.display = "block";
+                } else {
+                    opt.style.display = "none";
+                }
+            });
+        }
+
+        function selectSvBranch(text) {
+            const input = document.getElementById('sv-branch-search');
+            input.value = text;
+            document.getElementById('sv-branch-dropdown').classList.add('hidden');
+            
+            showToast('Zobrazuji data pro: ' + text);
+            
+            // Obnovení skrytých možností po vyhledávání
+            document.querySelectorAll('.sv-filter-option').forEach(opt => opt.style.display = 'block');
+        }
+
+        // Zavření našeptávače při kliknutí jinam
+        document.addEventListener('click', function(event) {
+            const wrapper = document.getElementById('sv-branch-wrapper');
+            const dropdown = document.getElementById('sv-branch-dropdown');
+            if (wrapper && dropdown && !wrapper.contains(event.target)) {
+                dropdown.classList.add('hidden');
+            }
+        });
 
         // --- CHART.JS INICIALIZACE ---
         let cumChart;
